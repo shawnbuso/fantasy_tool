@@ -254,8 +254,11 @@ def convert_plaintext(text: str) -> tuple[str, str]:
         heading = SECTION_RE.match(stripped)
         if heading:
             flush_all()
-            section = heading.group(1).strip()
-            parts.append(f'<h2 style="{H2}">{inline(section.title())}</h2>')
+            title = heading.group(1).strip()
+            # "POWER RANKINGS (final regular season)" is still the rankings section: the
+            # parenthetical is for the reader, so it stays in the heading but not the key.
+            section = re.sub(r"\s*\(.*\)$", "", title)
+            parts.append(f'<h2 style="{H2}">{inline(title.title())}</h2>')
             continue
 
         if section == "STANDINGS":
